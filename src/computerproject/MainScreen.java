@@ -8,14 +8,23 @@ public class MainScreen {
     private static Scanner input  = new Scanner(System.in);
 
    enum enOptions {
-    CreateComputer,
-    PowerComputer,
-    ViewComputer,
-    DisplayAvailableRam,
-    DisplayUsedRam,
-    AllocateRamAndReleaseRam,
-    DisplayAvailableStorageCapacity,
-    Exit
+    CreateComputer,                  
+    PowerComputer,                   
+    ViewComputer,                  
+    DisplayAvailableRam,           
+    DisplayUsedRam,               
+    AllocateRamAndReleaseRam,         
+    DisplayAvailableStorageCapacity,  
+    ReadDataFromStorage,             
+    WriteDataToStorage,               
+    ConnectPeripheral,                
+    DisConnectPeripheral,             
+    DisplayConnectedDevices,          
+    ReplaceStorage,                  
+    UpgradeRAM,                      
+    ReplaceCPU,
+    DemonstratePolymorphism,
+    Exit                              
 }
     
     
@@ -65,22 +74,253 @@ public class MainScreen {
 }
     private static Storage ChooseStorage(){
          String DeviceName;
-        long TotalCapicty;
-        System.out.println("Enter Device Name : ");
-        DeviceName = input.next();
-       
-        System.out.println("Enter Total Capacity : ");
-        TotalCapicty = input.nextLong();
-        while(TotalCapicty<=0)
-        { 
-            System.out.println("Pls enter correct Total capacity : "); 
-            TotalCapicty = input.nextLong();
-        }
-        
-           Storage storage = new Storage(DeviceName,TotalCapicty); 
-           return storage;
+         long TotalCapacity;
+         int Choice;
+         
+          System.out.println("Choose Storage Type:");
+          System.out.println("1-) HDD");
+          System.out.println("2-) SSD");
+          
+          Choice = input.nextInt();
+          
+          while(Choice<1||Choice>2)
+          {
+            System.out.println("Invalid choice! Try again:");
+            Choice = input.nextInt();
+          }
+          
+          System.out.println("Enter Device Name:");
+          DeviceName = input.next();
+          
+           System.out.println("Enter Total Capacity:");
+           
+           TotalCapacity = input.nextLong();
+           
+           while (TotalCapacity <= 0) {
+             System.out.println("Please enter a valid capacity:");
+             TotalCapacity = input.nextLong();
+              }
+           
+           if(Choice==1)
+               return new HDD(DeviceName, TotalCapacity);
+           
+          return new SSD(DeviceName, TotalCapacity);
+          
+          
+          
     }
       
+    
+    private static void ReadDataFromStorage(){
+    
+        if(!Pc.IsPowerOn())
+        {
+        System.out.println("Please turn on the computer first!");
+         return ;
+        }
+            
+        long Amount; 
+            System.out.println("Enter amount of data to read:");
+            Amount = input.nextLong(); 
+        
+            if(Amount<=0){
+              System.out.println("Invalid amount!");
+              return;
+            }
+            
+           boolean Result = Pc.getStorage().ReadData(Amount);
+           
+           if(Result)
+           {
+             System.out.println("Data read successfully!");
+           }
+           else 
+           {
+               System.out.println("Failed to read data!");
+           }
+            
+    }
+     private static void WriteDataToStorage(){
+    
+        if(!Pc.IsPowerOn())
+        {
+        System.out.println("Please turn on the computer first!");
+         return ;
+        }
+            
+        long Amount; 
+            System.out.println("Enter amount of data to Write:");
+            Amount = input.nextLong(); 
+        
+            if(Amount<=0){
+              System.out.println("Invalid amount!");
+              return;
+            }
+            
+           boolean Result = Pc.getStorage().WriteData(Amount);
+           
+           if(Result)
+           {
+             System.out.println("Data Write successfully!");
+           }
+           else 
+           {
+               System.out.println("Failed to Write data!");
+           }
+            
+    }
+    
+     private static void ConnectPeripheral(){
+         int Type;
+         boolean Result;
+        
+         System.out.println("Please Enter peripheral type to connect : ");
+         System.out.println("1-)Printer.");
+         System.out.println("2-)Keyboard."); 
+         
+         Type =input.nextInt();
+         
+         while(Type<1||Type>2)
+         {
+              System.out.println("Invalid choice! Try again:");
+              Type = input.nextInt();
+         }
+         String Name;
+         if(Type==1){
+            
+             System.out.println("Please Enter Name of the printer ? ");
+             Name = input.next();
+             Result = Pc.ConnectDevice(new Printer(Name));
+         }
+         else
+         {
+             boolean IsWireless;
+             char ch = 'N';
+            System.out.println("Please Enter Name of the Keyboard ? ");
+             Name = input.next();
+             System.out.println("Is Keyboard Wireless (Y\\N)? ");
+             ch = input.next().charAt(0);
+             
+             if(ch=='Y'||ch=='y')
+             {
+                 IsWireless = true;
+             }
+             else 
+                 IsWireless = false;
+            
+             Result = Pc.ConnectDevice(new Keyboard(Name,IsWireless));
+         }
+         
+         if(Result)
+             System.out.println("Connected Successfully!");
+         else 
+             System.out.println("Connected Fails!"); 
+     }
+     
+     public static Connectable ChoosenDevice(){
+         int Choice;
+         int NumberOfConnectedDevices = Pc.GetNumberOfConnectedDevices();
+         
+        Pc.DisplayConnectedDevices();
+        if (NumberOfConnectedDevices == 0) { 
+        return null;
+         }
+        
+        
+        Choice =input.nextInt();
+        while(Choice<1||Choice>NumberOfConnectedDevices)
+        {
+            System.out.println("Invalid Choice, pls Enter another : ");
+            Choice=  input.nextInt();
+        }
+        
+       return Pc.GetConnectedDevice(Choice-1);
+        
+        
+     }
+     public static void DisConnectDevice()
+     {
+     
+       Connectable Device = ChoosenDevice();
+       
+       
+        if (Device == null)
+        return;
+        
+      if(Pc.DisConnectDevice(Device))
+      {
+          System.out.println("Disconnected Successfully!");
+      }
+      else 
+             System.out.println("Disconnected Fails!");
+     }
+    
+    private static void DisplayConnectedDevices()
+    {
+     Pc.DisplayConnectedDevices();
+    }
+    
+    private static void ReplaceStorage()
+    {
+     if (Pc.IsPowerOn()) {
+        System.out.println("Please turn off the computer first!");
+        return;
+    }
+
+    System.out.println("Enter the new storage specifications:");
+    Storage NewStorage = ChooseStorage();
+
+    if (Pc.ReplaceStorage(NewStorage)) {
+        System.out.println("Storage replaced successfully!");
+    } else {
+        System.out.println("Failed to replace storage!");
+    }
+    }
+    
+    private static void UpgradeRAM() {
+
+    if (Pc.IsPowerOn()) {
+        System.out.println("Please turn off the computer first!");
+        return;
+    }
+
+    System.out.println("Enter New RAM Specifications:");
+    RAM NewRAM = ChooseRAM();
+
+    if (Pc.ReplaceRam(NewRAM)) {
+        System.out.println("RAM Upgraded Successfully!");
+    } else {
+        System.out.println("Failed to Upgrade RAM!");
+    }
+}
+    private static void ReplaceCPU() {
+
+    if (Pc.IsPowerOn()) {
+        System.out.println("Please turn off the computer first!");
+        return;
+    }
+
+    System.out.println("Enter New CPU Specifications:");
+    Cpu NewCPU = ChooseCPU();
+
+    if (Pc.ReplaceCPU(NewCPU)) {
+        System.out.println("CPU Replaced Successfully!");
+    } else {
+        System.out.println("Failed to Replace CPU!");
+    }
+}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     
     private static void CreateComputerScreen(){ 
         
@@ -205,6 +445,44 @@ public class MainScreen {
      
        
     }
+    private static void DemonstratePolymorphism()
+    {
+         
+          System.out.println("\n===========Polymorphism Demo===========\n");
+        
+        System.out.println("\n--- Storage Polymorphism ---");
+
+        
+        Storage HDDDevice = new HDD("HDD",1000);
+        Storage SSDDevice = new SSD("SSD",500);
+        
+        System.out.println("Demo using HDD :-");
+        
+        HDDDevice.WriteData(300);
+        HDDDevice.ReadData(100);
+        
+         System.out.println("Demo using SSD :-"); 
+         SSDDevice.WriteData(300);
+          SSDDevice.ReadData(100);
+         
+         System.out.println("\n--- Peripheral Polymorphism ---");
+         
+         Connectable PrinterDevice = new Printer("HP Printer");
+         Connectable KeyboardDevice = new Keyboard("Logitech", true);
+         
+           System.out.println("\nUsing Printer:");
+           
+           PrinterDevice.Connect();
+           PrinterDevice.Disconnect();
+           
+            System.out.println("\nUsing Keyboard:");
+
+            KeyboardDevice.Connect();
+             KeyboardDevice.Disconnect();
+
+    
+    
+    }
     private static void Perform(enOptions Option){
     
      switch (Option) {
@@ -235,12 +513,48 @@ public class MainScreen {
     case DisplayAvailableStorageCapacity:
         DisplayAvailableStorage();
         break;
+    
 
-    case Exit:
-        break;
+    case ReadDataFromStorage:
+            ReadDataFromStorage();
+            break;
 
-    default:
-        System.out.println("Invalid Choice!");
+        case WriteDataToStorage:
+            WriteDataToStorage();
+            break;
+
+        case ConnectPeripheral:
+            ConnectPeripheral();
+            break;
+
+        case DisConnectPeripheral:
+            DisConnectDevice();
+            break;
+
+        case DisplayConnectedDevices:
+            DisplayConnectedDevices();
+            break;
+
+        case ReplaceStorage:
+            ReplaceStorage();
+            break;
+
+        case UpgradeRAM:
+            UpgradeRAM();
+            break;
+
+        case ReplaceCPU:
+            ReplaceCPU();
+            break;
+        case DemonstratePolymorphism :
+            DemonstratePolymorphism();
+            break;
+        case Exit:
+            break;
+
+        default:
+            System.out.println("Invalid Choice!");
+            break;
 }
     
     
@@ -252,7 +566,7 @@ public class MainScreen {
     System.out.println("Please Enter option : ");
     Choice = input.nextInt();
 
-    while(Choice > 8 || Choice < 1) {
+    while(Choice > 17 || Choice < 1) {
         System.out.println("Invalid, Pls Enter another choice :");
         Choice = input.nextInt();
     }
@@ -272,7 +586,16 @@ public class MainScreen {
         System.out.println("5-)Display Used Ram");
         System.out.println("6-)Allocate RAM,Release RAM"); 
         System.out.println("7-)Display Available Storage Capacity");  
-        System.out.println("8-)Exist!"); 
+        System.out.println("8-) Read Data From Storage");
+        System.out.println("9-) Write Data To Storage"); 
+        System.out.println("10-) Connect Peripheral");
+        System.out.println("11-) Disconnect Peripheral");
+        System.out.println("12-) Display Connected Devices"); 
+        System.out.println("13-) Replace Storage");
+        System.out.println("14-) Upgrade RAM");
+        System.out.println("15-) Replace CPU"); 
+        System.out.println("16-)Demonstrate Polymorphism");
+        System.out.println("17-) Exit");
         System.out.println("---------------------------------------------------");
         
       }
@@ -281,10 +604,10 @@ public class MainScreen {
            while(true){
           DisplayMenu();
           int SelectedChoice = Choice(); 
-          if(SelectedChoice==8)
+          if(SelectedChoice==17)
           {break;}
           
-        if(Pc == null && SelectedChoice != 1) {
+        if((Pc == null && SelectedChoice != 1)&&SelectedChoice!=16) {
         System.out.println("Please Create Computer first!");
         continue;
         } 

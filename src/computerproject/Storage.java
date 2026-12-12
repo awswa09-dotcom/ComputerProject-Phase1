@@ -1,18 +1,20 @@
  
 package computerproject;
  
-public class Storage {
+public abstract class Storage {
     private String DeviceName;
     private long TotalCapacity;
     private long UsedCapacity;
 
     public Storage(String DeviceName, long TotalCapacity) {
         this.DeviceName = DeviceName;
-        this.TotalCapacity = TotalCapacity;
+        
+        
+            if(TotalCapacity > 0)
+           this.TotalCapacity = TotalCapacity;
+     
     }
-    public Storage() {
-    }
-
+     
     public String getDeviceName() {
         return DeviceName;
     }
@@ -43,6 +45,8 @@ public class Storage {
         return true;
     }
     
+    public abstract boolean ReadData(long amount);
+    public abstract boolean WriteData(long amount);
     
     public void DisplaySpecifications() {
         System.out.println("-----------------------------------------");
@@ -54,5 +58,8 @@ public class Storage {
        System.out.println("Available Storage : " + GetAvailableSpace());
        System.out.println("-----------------------------------------");
     }
+    
+    
+    
     
 }

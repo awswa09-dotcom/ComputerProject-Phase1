@@ -54,10 +54,13 @@ public class RAM {
          
          UsedMemory-=Amount;
          
-         return true;
-         
-         
+         return true; 
       }
+     
+     
+     public void ClearMemory(){
+         UsedMemory = 0;
+     }
     
     
     
