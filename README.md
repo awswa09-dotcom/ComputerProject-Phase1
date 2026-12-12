@@ -20,7 +20,7 @@ The UML class diagram for this phase is available here: [ComputerProjectUML_Phas
 
 ## OOP Design Explanation
 
-The OOP design explanation for this phase is available here: [OOPDesignExplanationPhase2.pdf](OOPDesignExplanationPhase.pdf)
+The OOP design explanation for this phase is available here: [OOPDesignExplanationPhase2.pdf](OOPDesignExplanationPhase2.pdf)
 
 ## Features
 
