@@ -16,7 +16,7 @@ Phase 2 extends the Phase 1 system with hardware specialization, interfaces, and
 
 ## UML Diagram
 
-The UML class diagram for this phase is available here: [ComputerProjectUML_Phase2.pdf](ComputerProjectUML_Phase.pdf)
+The UML class diagram for this phase is available here: [ComputerProjectUML_Phase.pdf](ComputerProjectUML_Phase.pdf)
 
 ## OOP Design Explanation
 
